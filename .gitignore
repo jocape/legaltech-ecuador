@@ -1,0 +1,15 @@
+node_modules
+.next
+dist
+.env
+coverage
+
+postgres_data
+redis_data
+
+*.log
+
+.vscode
+.idea
+
+.DS_Store

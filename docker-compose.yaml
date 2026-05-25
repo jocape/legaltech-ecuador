@@ -1,0 +1,67 @@
+services:
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: legaltech_frontend
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:4000
+    depends_on:
+      - backend
+    networks:
+      - legaltech_network
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: legaltech_backend
+    restart: unless-stopped
+    ports:
+      - "4000:4000"
+    environment:
+      DATABASE_URL: postgresql://legaluser:legalpass@postgres:5432/legaltech
+      JWT_SECRET: SUPER_SECRET_KEY
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - legaltech_network
+
+  postgres:
+    image: postgres:15
+    container_name: legaltech_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: legaluser
+      POSTGRES_PASSWORD: legalpass
+      POSTGRES_DB: legaltech
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - legaltech_network
+
+  redis:
+    image: redis:7
+    container_name: legaltech_redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - legaltech_network
+
+networks:
+  legaltech_network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  redis_data:
